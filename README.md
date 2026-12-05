@@ -61,6 +61,11 @@ A curated collection of practical laboratory assignments, interactive simulation
 * **Dual Regression & Geometric Mean Lab:** Computes both regression lines ($Y$ on $X$ and $X$ on $Y$) on any preset, synthetic, CSV, pasted, or click-plotted dataset, verifying $r = \operatorname{sgn}(s_{XY})\sqrt{b_{Y|X}\cdot b_{X|Y}}$ and inspecting vertical/horizontal residuals.
 * **Independence vs. Uncorrelation:** Proves formally that independence implies uncorrelation ($\mathrm{Cov}(X,Y)=0$) and interactively demonstrates counterexamples (parabola, unit circle, X-shaped Gaussian marginals) using $4\times 4$ quantile $\chi^2$ independence testing.
 
+### [Homework 9: Poisson Processes, Cauchy–Schwarz / Hölder & Parabolic Regression](./hw9/index.html)
+* **Exercise 1 — Poisson Process ($\lambda$):** Proves $\tau_k \stackrel{\text{i.i.d.}}{\sim} \mathrm{Exp}(\lambda)$ and $S_k \sim \mathrm{Gamma}(k, \lambda)$ via counting–arrival duality, with an interactive simulator (exact continuous-time & discrete Bernoulli-grid limit) comparing empirical distributions, sample paths $N(t)$, $N(T)$ PMFs, and KS statistics.
+* **Exercise 1.B — Cauchy–Schwarz & Hölder:** Proves Cauchy–Schwarz (quadratic discriminant) and its role in normalizing $r \in [-1, 1]$, generalizes to Hölder's inequality via Young's inequality, and includes an interactive $(p, q)$ verifier.
+* **Exercise 2 — Parabolic Regression & $R^2$ vs. $r^2$:** Solves the $3\times 3$ quadratic OLS Normal Equations in centered coordinates, analyzes $R_{\mathrm{quad}}^2 = [r(Y, \hat{Y})]^2 \ge r(X, Y)^2$ and Adjusted $R^2$, and proves the exact coincidence conditions ($\hat{c} = 0$ or $|\mathrm{supp}(X)| \le 2$) with interactive datasets (including Anscombe II and antisymmetric cubic).
+
 ---
 
 ## 🛠️ Technology Stack
@@ -106,7 +111,10 @@ A curated collection of practical laboratory assignments, interactive simulation
 ├── hw7/                    # Homework 7: Modes of Convergence & Bayesian Inference
 │   ├── index.html          # Convergence theory, √n law, and Bayesian inference labs
 │   └── app.js              # Convergence simulator, Beta-Binomial & IDS Bayes engines
-└── hw8/                    # Homework 8: Correlation, Linear Regression & Independence
-    ├── index.html          # OLS derivation, dual regression verifier & independence proofs
-    └── app.js              # Dual OLS engine, Liang-Barsky clipper & χ² counterexample lab
+├── hw8/                    # Homework 8: Correlation, Linear Regression & Independence
+│   ├── index.html          # OLS derivation, dual regression verifier & independence proofs
+│   └── app.js              # Dual OLS engine, Liang-Barsky clipper & χ² counterexample lab
+└── hw9/                    # Homework 9: Poisson Processes, Cauchy–Schwarz / Hölder & Parabolic OLS
+    ├── index.html          # Poisson proofs, Cauchy–Schwarz/Hölder & parabolic R² analysis
+    └── app.js              # Poisson simulator (KS), Hölder verifier & centered quadratic OLS
 ```

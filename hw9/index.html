@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poisson Processes, Cauchy–Schwarz / H&ouml;lder &amp; Parabolic Regression | Statistics Lab</title>
+
+    <!-- Global Portfolio Stylesheet -->
+    <link rel="stylesheet" href="../style.css?v=4">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- MathJax -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        .card h2 {
+            display: block;
+        }
+
+        mjx-container {
+            text-transform: none !important;
+        }
+
+        mjx-container[jax="CHTML"][display="true"] {
+            display: block !important;
+            margin: 0.85rem 0 !important;
+            padding: 0.45rem 0.4rem !important;
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+        }
+
+        .section-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            margin-bottom: 0.6rem;
+        }
+        .section-badge.purple {
+            background: rgba(168, 85, 247, 0.15);
+            color: #c084fc;
+            border-color: rgba(168, 85, 247, 0.35);
+        }
+        .section-badge.emerald {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        .section-badge.amber {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+        .section-badge.rose {
+            background: rgba(244, 63, 94, 0.15);
+            color: #fb7185;
+            border-color: rgba(244, 63, 94, 0.35);
+        }
+
+        .derivation-box {
+            background: rgba(15, 23, 42, 0.65);
+            border-left: 4px solid #38bdf8;
+            border-radius: 0.5rem;
+            padding: 1.25rem 1.5rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+        .derivation-box p {
+            margin-bottom: 0.65rem;
+            font-size: 0.92rem;
+        }
+        .derivation-box p:last-child {
+            margin-bottom: 0;
+        }
+        .derivation-box.accent-purple { border-left-color: #a855f7; }
+        .derivation-box.accent-emerald { border-left-color: #10b981; }
+        .derivation-box.accent-amber { border-left-color: #f59e0b; }
+        .derivation-box.accent-rose { border-left-color: #f43f5e; }
+
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.25rem;
+            margin-top: 1rem;
+        }
+        .theory-card {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 0.6rem;
+            padding: 1.35rem;
+            overflow-x: auto;
+        }
+        .theory-card h4 {
+            margin-top: 0;
+            margin-bottom: 0.65rem;
+            color: #38bdf8;
+            font-size: 1.02rem;
+            line-height: 1.4;
+        }
+        .theory-card p, .theory-card li {
+            font-size: 0.9rem;
+            line-height: 1.65;
+        }
+        .theory-card p {
+            margin-bottom: 0.7rem;
+        }
+        .theory-card p:last-child {
+            margin-bottom: 0;
+        }
+        .theory-card ul {
+            padding-left: 1.2rem;
+            margin-top: 0.35rem;
+        }
+        .theory-card li {
+            margin-bottom: 0.45rem;
+        }
+
+        .formula-pill {
+            background: rgba(9, 13, 22, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 0.45rem;
+            padding: 0.55rem 0.75rem;
+            margin: 0.7rem 0;
+            text-align: center;
+            overflow-x: auto;
+            font-size: 0.9rem;
+        }
+
+        .charts-two-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.35rem;
+        }
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            min-height: 350px;
+            max-height: 440px;
+            background: rgba(10, 14, 23, 0.6);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            padding: 1rem;
+        }
+
+        .verify-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.10));
+            border: 1px solid rgba(16, 185, 129, 0.38);
+            border-radius: var(--radius-md);
+            padding: 1.25rem 1.45rem;
+            margin-top: 1.25rem;
+        }
+        .verify-box.warn {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.12), rgba(245, 158, 11, 0.08));
+            border-color: rgba(244, 63, 94, 0.4);
+        }
+        .verify-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 0.9rem;
+            margin-top: 0.85rem;
+        }
+        .verify-metric {
+            background: rgba(9, 13, 22, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem 1rem;
+        }
+        .verify-metric .label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+        .verify-metric .val {
+            font-family: var(--font-mono);
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-top: 0.25rem;
+            word-break: break-word;
+        }
+
+        .equation-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+        .eq-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.2rem;
+        }
+        .eq-card.cyan { border-top: 3px solid #38bdf8; }
+        .eq-card.amber { border-top: 3px solid #fbbf24; }
+        .eq-card .eq-title {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.35rem;
+        }
+        .eq-card .eq-formula {
+            font-family: var(--font-mono);
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .eq-card .eq-sub {
+            font-size: 0.82rem;
+            color: #94a3b8;
+            margin-top: 0.35rem;
+            font-family: var(--font-mono);
+        }
+
+        .insight-banner {
+            padding: 1.15rem 1.4rem;
+            border-radius: var(--radius-md);
+            margin-top: 1.25rem;
+            border-left: 4px solid #38bdf8;
+            background: rgba(56, 189, 248, 0.08);
+            font-size: 0.9rem;
+        }
+        .insight-banner.warn {
+            border-left-color: #f43f5e;
+            background: rgba(244, 63, 94, 0.1);
+        }
+        .insight-banner.success {
+            border-left-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .data-table-wrapper {
+            overflow-x: auto;
+            margin-top: 1.1rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+        .data-table th, .data-table td {
+            padding: 0.72rem 0.95rem;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            vertical-align: top;
+        }
+        .data-table th {
+            color: #38bdf8;
+            font-weight: 700;
+            background: rgba(15, 23, 42, 0.88);
+            font-family: var(--font-sans);
+        }
+        .data-table td {
+            font-family: var(--font-sans);
+            line-height: 1.55;
+        }
+        .data-table td.mono {
+            font-family: var(--font-mono);
+            font-size: 0.83rem;
+        }
+
+        .helper-note {
+            font-size: 0.82rem;
+            color: #94a3b8;
+            margin-top: 0.4rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #6366f1;
+            cursor: pointer;
+        }
+
+        @media (max-width: 680px) {
+            .charts-two-col, .theory-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <a href="../index.html" class="back-link">&larr; Back to Portfolio</a>
+            <h1>Poisson Processes, Cauchy–Schwarz / H&ouml;lder &amp; Parabolic Regression</h1>
+            <p class="subtitle">Exercise 1: Poisson Process Simulation &amp; Arrival/Interarrival Proofs &bull; Exercise 1.B: Cauchy–Schwarz &amp; H&ouml;lder Inequalities &bull; Exercise 2: Parabolic OLS, $R^2$ vs. $r^2$ &amp; Coincidence Conditions</p>
+        </header>
+
+        <!-- ==================== EXERCISE 1: POISSON PROCESS THEORY ==================== -->
+        <section class="card">
+            <span class="section-badge">Exercise 1 &bull; Stochastic Processes &amp; Proofs</span>
+            <h2>1. Homogeneous Poisson Process: Theoretical Distributions &amp; Proofs</h2>
+            <p style="margin-bottom: 1rem;">
+                A counting process $\{N(t),\, t \ge 0\}$ is a <strong>homogeneous Poisson process with rate $\lambda &gt; 0$</strong> if $N(0) = 0$, it has <em>independent</em> and <em>stationary</em> increments, and for every $t &gt; 0$ and $h &gt; 0$:
+            </p>
+            <div class="formula-pill">
+                $N(t + h) - N(t) \sim \mathrm{Poisson}(\lambda h), \qquad \mathbb{P}\!\bigl(N(t) = k\bigr) = e^{-\lambda t}\dfrac{(\lambda t)^k}{k!} \quad (k = 0, 1, 2, \dots)$
+            </div>
+            <p style="margin-bottom: 1rem;">
+                Let $0 &lt; S_1 &lt; S_2 &lt; \dots$ denote the <strong>arrival times</strong> ($S_k = \inf\{t \ge 0 : N(t) \ge k\}$), and let $\tau_1 = S_1$, $\tau_k = S_k - S_{k-1}$ ($k \ge 2$) denote the <strong>interarrival times</strong>.
+            </p>
+
+            <div class="derivation-box">
+                <p><strong>Theorem 1.1 (Interarrival Times are i.i.d. $\mathrm{Exponential}(\lambda)$):</strong> The interarrival times $\{\tau_k\}_{k=1}^\infty$ are mutually independent and identically distributed with density $f_\tau(t) = \lambda e^{-\lambda t}$ ($t \ge 0$), mean $\mathbb{E}[\tau_k] = 1/\lambda$, and variance $\mathrm{Var}(\tau_k) = 1/\lambda^2$.</p>
+                <p><strong>Proof:</strong> For the first arrival time $\tau_1 = S_1$ and any $t \ge 0$, the event $\{\tau_1 &gt; t\}$ means no events occur in $[0, t]$:</p>
+                $$\mathbb{P}(\tau_1 &gt; t) = \mathbb{P}\!\bigl(N(t) = 0\bigr) = e^{-\lambda t} \;\Longrightarrow\; F_{\tau_1}(t) = 1 - e^{-\lambda t}, \quad f_{\tau_1}(t) = \frac{d}{dt}F_{\tau_1}(t) = \lambda e^{-\lambda t}.$$
+                <p>For $\tau_2 = S_2 - S_1$, condition on $S_1 = s &gt; 0$. By <strong>independent</strong> and <strong>stationary</strong> increments:</p>
+                $$\mathbb{P}(\tau_2 &gt; t \mid S_1 = s) = \mathbb{P}\!\bigl(N(s + t) - N(s) = 0 \mid S_1 = s\bigr) = \mathbb{P}\!\bigl(N(s + t) - N(s) = 0\bigr) = \mathbb{P}\!\bigl(N(t) = 0\bigr) = e^{-\lambda t}.$$
+                <p>Because the conditional survival function is independent of $s$, $\tau_2$ is independent of $\tau_1$ and follows $\mathrm{Exp}(\lambda)$. Proceeding identically by induction on $k$ (conditioning on $S_{k-1} = s$ and using that $\{N(s+t) - N(s) = 0\}$ is independent of $\mathcal{F}_{S_{k-1}}$) proves that $\tau_1, \tau_2, \dots \stackrel{\text{i.i.d.}}{\sim} \mathrm{Exp}(\lambda)$. $\qquad \square$</p>
+            </div>
+
+            <div class="derivation-box accent-purple">
+                <p><strong>Theorem 1.2 (Arrival Times Follow $\mathrm{Erlang}(k, \lambda) \equiv \mathrm{Gamma}(k, \lambda)$):</strong> For every $k \in \mathbb{N}^+$, the $k$-th arrival time $S_k = \sum_{i=1}^k \tau_i$ has density $f_{S_k}(t) = \dfrac{\lambda^k t^{k-1} e^{-\lambda t}}{(k-1)!}$ ($t &gt; 0$), with $\mathbb{E}[S_k] = k/\lambda$ and $\mathrm{Var}(S_k) = k/\lambda^2$.</p>
+                <p><strong>Proof (via Counting–Arrival Duality):</strong> At least $k$ events have arrived by time $t$ if and only if the $k$-th arrival occurs at or before $t$, i.e., $\{S_k \le t\} = \{N(t) \ge k\}$. Therefore:</p>
+                $$F_{S_k}(t) = \mathbb{P}(S_k \le t) = \mathbb{P}\!\bigl(N(t) \ge k\bigr) = 1 - \sum_{j=0}^{k-1} e^{-\lambda t}\frac{(\lambda t)^j}{j!} \qquad (t \ge 0).$$
+                <p>Differentiating with respect to $t &gt; 0$ produces a telescoping sum in which every intermediate term cancels:</p>
+                $$f_{S_k}(t) = \frac{d}{dt}F_{S_k}(t) = \lambda e^{-\lambda t} + \sum_{j=1}^{k-1}\!\left[\lambda e^{-\lambda t}\frac{(\lambda t)^j}{j!} - \lambda e^{-\lambda t}\frac{(\lambda t)^{j-1}}{(j-1)!}\right] = \frac{\lambda^k t^{k-1} e^{-\lambda t}}{(k-1)!} = \frac{\lambda^k t^{k-1} e^{-\lambda t}}{\Gamma(k)}.$$
+                <p><em>Alternative Proof via MGFs:</em> Since $\tau_1, \dots, \tau_k \stackrel{\text{i.i.d.}}{\sim} \mathrm{Exp}(\lambda)$ have MGF $M_\tau(u) = \frac{\lambda}{\lambda - u}$ ($u &lt; \lambda$), independence gives $M_{S_k}(u) = \prod_{i=1}^k M_{\tau_i}(u) = \bigl(\frac{\lambda}{\lambda - u}\bigr)^k$, uniquely identifying $\mathrm{Gamma}(k, \lambda)$ with $\mathbb{E}[S_k] = k/\lambda$ and $\mathrm{Var}(S_k) = k/\lambda^2$. $\qquad \square$</p>
+            </div>
+        </section>
+
+        <!-- ==================== EXERCISE 1: INTERACTIVE POISSON SIMULATOR ==================== -->
+        <section class="card">
+            <span class="section-badge emerald">Exercise 1 &bull; Interactive Simulation Lab</span>
+            <h2>2. Poisson Process Simulator: Empirical vs. Theoretical Distributions</h2>
+            <p style="margin-bottom: 1rem;">
+                Simulate $M$ independent realizations of a Poisson process with rate $\lambda$—either via <strong>exact continuous-time inverse-transform sampling</strong> ($\tau_i = -\frac{1}{\lambda}\ln U_i$) or via the <strong>discrete-time Bernoulli-grid limit</strong> ($N_{\text{steps}}$ small bins of width $\Delta t$ with success probability $p = \lambda \Delta t$)—and compare empirical histograms against $\mathrm{Exp}(\lambda)$, $\mathrm{Gamma}(k, \lambda)$, and $\mathrm{Poisson}(\lambda T)$.
+            </p>
+
+            <div class="control-grid">
+                <div class="input-group">
+                    <label for="pois-lambda">Arrival Rate &lambda;: <span id="val-pois-lambda" style="color: #38bdf8; font-family: var(--font-mono);">2.5</span></label>
+                    <input type="range" id="pois-lambda" min="0.5" max="8.0" step="0.25" value="2.5">
+                </div>
+                <div class="input-group">
+                    <label for="pois-k">Arrival Order k (for S<sub>k</sub>): <span id="val-pois-k" style="color: #c084fc; font-family: var(--font-mono);">5</span></label>
+                    <input type="range" id="pois-k" min="1" max="15" step="1" value="5">
+                </div>
+                <div class="input-group">
+                    <label for="pois-T">Time Horizon T: <span id="val-pois-T" style="color: #34d399; font-family: var(--font-mono);">8</span></label>
+                    <input type="range" id="pois-T" min="3" max="20" step="1" value="8">
+                </div>
+                <div class="input-group">
+                    <label for="pois-M">Monte Carlo Runs M: <span id="val-pois-M" style="color: #fbbf24; font-family: var(--font-mono);">3000</span></label>
+                    <input type="range" id="pois-M" min="500" max="8000" step="500" value="3000">
+                </div>
+                <div class="input-group">
+                    <label for="pois-method">Simulation Method</label>
+                    <select id="pois-method">
+                        <option value="exact">Exact Continuous-Time (&tau; = &minus;ln(U)/&lambda;)</option>
+                        <option value="bernoulli">Discrete Bernoulli Limit (dt = 0.005, p = &lambda;&middot;dt)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="btn-row" style="margin-top: 0.75rem;">
+                <button id="btn-run-poisson" type="button">Run Poisson Simulation</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Interarrival Mean &mu;<sub>&tau;</sub> (Emp / Theo)</div>
+                    <div class="stat-value" id="kpi-tau-mean" style="font-size: 1.12rem; color: #38bdf8;">&mdash;</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Interarrival SD &sigma;<sub>&tau;</sub> (Emp / Theo)</div>
+                    <div class="stat-value" id="kpi-tau-sd" style="font-size: 1.12rem;">&mdash;</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Arrival Mean &mu;<sub>S<sub>k</sub></sub> (Emp / Theo)</div>
+                    <div class="stat-value" id="kpi-sk-mean" style="font-size: 1.12rem; color: #c084fc;">&mdash;</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Arrival SD &sigma;<sub>S<sub>k</sub></sub> (Emp / Theo)</div>
+                    <div class="stat-value" id="kpi-sk-sd" style="font-size: 1.12rem;">&mdash;</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">KS Distance (D<sub>&tau;</sub> / D<sub>S<sub>k</sub></sub>)</div>
+                    <div class="stat-value" id="kpi-ks" style="font-size: 1.12rem; color: #34d399;">&mdash;</div>
+                </div>
+            </div>
+
+            <div class="charts-two-col">
+                <div class="chart-wrapper">
+                    <canvas id="chart-interarrival"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="chart-arrival-sk"></canvas>
+                </div>
+            </div>
+
+            <div class="charts-two-col">
+                <div class="chart-wrapper">
+                    <canvas id="chart-poisson-paths"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="chart-poisson-nt"></canvas>
+                </div>
+            </div>
+
+            <div id="poisson-insight" class="insight-banner success"></div>
+        </section>
+
+        <!-- ==================== EXERCISE 1.B: CAUCHY-SCHWARZ & HOLDER ==================== -->
+        <section class="card">
+            <span class="section-badge purple">Exercise 1.B &bull; Functional &amp; Probabilistic Inequalities</span>
+            <h2>3. Proof of Cauchy–Schwarz Inequality &amp; H&ouml;lder's Generalization</h2>
+
+            <div class="derivation-box accent-purple">
+                <p><strong>Theorem 1.B.1 (Cauchy–Schwarz Inequality &amp; Normalization of Pearson's $r$):</strong> For any square-integrable random variables $U, V \in L^2(\Omega, \mathcal{F}, \mathbb{P})$ (and identically for vectors $\mathbf{u}, \mathbf{v} \in \mathbb{R}^n$):</p>
+                $$\bigl(\mathbb{E}[UV]\bigr)^2 \le \mathbb{E}[U^2]\,\mathbb{E}[V^2], \qquad \left(\sum_{i=1}^n u_i v_i\right)^2 \le \left(\sum_{i=1}^n u_i^2\right)\!\left(\sum_{i=1}^n v_i^2\right),$$
+                <p>with equality if and only if $U$ and $V$ are linearly dependent ($V = t^* U$ a.s., or $U = 0$ a.s.).</p>
+
+                <p><strong>Proof (Quadratic Discriminant Method):</strong> Consider the non-negative quadratic function $Q : \mathbb{R} \to [0, \infty)$:</p>
+                $$Q(t) = \mathbb{E}\!\left[(t U - V)^2\right] = t^2\,\mathbb{E}[U^2] - 2t\,\mathbb{E}[UV] + \mathbb{E}[V^2] \ge 0 \qquad \forall t \in \mathbb{R}.$$
+                <p>If $\mathbb{E}[U^2] = 0$, then $U = 0$ a.s. and both sides equal $0$. Otherwise $\mathbb{E}[U^2] &gt; 0$, so the convex parabola $Q(t) \ge 0$ can have at most one real root, meaning its discriminant $\Delta$ must be non-positive:</p>
+                $$\Delta = \bigl(-2\,\mathbb{E}[UV]\bigr)^2 - 4\,\mathbb{E}[U^2]\,\mathbb{E}[V^2] \le 0 \;\Longrightarrow\; \bigl(\mathbb{E}[UV]\bigr)^2 \le \mathbb{E}[U^2]\,\mathbb{E}[V^2].$$
+                <p>Equality holds iff $\Delta = 0$, i.e., $Q(t^*) = \mathbb{E}[(t^* U - V)^2] = 0$ at $t^* = \mathbb{E}[UV]/\mathbb{E}[U^2]$, which holds iff $V = t^* U$ almost surely. Replacing $\mathbb{E}[\cdot]$ with $\frac{1}{n}\sum_{i=1}^n$ proves the finite-sum Euclidean version identically. $\qquad \square$</p>
+
+                <p><strong>Corollary (Normalization of Pearson's $r \in [-1, 1]$):</strong> Setting $U = X - \mu_X$ and $V = Y - \mu_Y$ (or $u_i = x_i - \bar{x}$, $v_i = y_i - \bar{y}$) gives $|\mathrm{Cov}(X, Y)| \le \sqrt{\mathrm{Var}(X)\,\mathrm{Var}(Y)} = \sigma_X \sigma_Y$, hence:</p>
+                $$-1 \le r = \frac{\mathrm{Cov}(X, Y)}{\sigma_X \sigma_Y} \le 1,$$
+                <p>with $|r| = 1 \iff Y - \mu_Y = \beta(X - \mu_X)$ a.s. ($\beta \neq 0$), i.e., exact affine collinearity.</p>
+            </div>
+
+            <div class="derivation-box accent-amber">
+                <p><strong>Theorem 1.B.2 (Generalization: H&ouml;lder's Inequality):</strong> Let $p, q \in (1, \infty)$ be conjugate exponents satisfying $\frac{1}{p} + \frac{1}{q} = 1$. For any $U \in L^p$ and $V \in L^q$ (and similarly $\mathbf{u}, \mathbf{v} \in \mathbb{R}^n$):</p>
+                $$\mathbb{E}\!\left[|UV|\right] \le \|U\|_p\,\|V\|_q = \bigl(\mathbb{E}[|U|^p]\bigr)^{1/p}\bigl(\mathbb{E}[|V|^q]\bigr)^{1/q}, \qquad \sum_{i=1}^n |u_i v_i| \le \left(\sum_{i=1}^n |u_i|^p\right)^{1/p}\!\left(\sum_{i=1}^n |v_i|^q\right)^{1/q}.$$
+
+                <p><strong>Step 1 — Proof of Young's Inequality:</strong> For any $a, b &gt; 0$, the strict concavity of $\ln(\cdot)$ with weights $\frac{1}{p} + \frac{1}{q} = 1$ yields:</p>
+                $$\ln\!\left(\frac{a^p}{p} + \frac{b^q}{q}\right) \ge \frac{1}{p}\ln(a^p) + \frac{1}{q}\ln(b^q) = \ln(a) + \ln(b) = \ln(ab) \;\Longrightarrow\; ab \le \frac{a^p}{p} + \frac{b^q}{q},$$
+                <p>with equality iff $a^p = b^q$ (and trivially true if $a = 0$ or $b = 0$).</p>
+
+                <p><strong>Step 2 — Normalization &amp; Integration/Summation:</strong> If $\|U\|_p = 0$ or $\|V\|_q = 0$, both sides vanish. Otherwise set $a = |U|/\|U\|_p$ and $b = |V|/\|V\|_q$ in Young's inequality and take expectations:</p>
+                $$\frac{\mathbb{E}[|UV|]}{\|U\|_p\,\|V\|_q} \le \frac{1}{p}\,\frac{\mathbb{E}[|U|^p]}{\|U\|_p^p} + \frac{1}{q}\,\frac{\mathbb{E}[|V|^q]}{\|V\|_q^q} = \frac{1}{p} + \frac{1}{q} = 1 \;\Longrightarrow\; \mathbb{E}[|UV|] \le \|U\|_p\,\|V\|_q.$$
+                <p><strong>Cauchy–Schwarz as Special Case:</strong> Choosing $p = q = 2$ immediately recovers Cauchy–Schwarz: $|\mathbb{E}[UV]| \le \mathbb{E}[|UV|] \le \|U\|_2 \|V\|_2$. Equality in H&ouml;lder holds iff $|U|^p / \|U\|_p^p = |V|^q / \|V\|_q^q$ a.s. (and the limiting boundary case $p = 1, q = \infty$ gives $\mathbb{E}[|UV|] \le \|U\|_1 \|V\|_\infty$). $\qquad \square$</p>
+            </div>
+
+            <!-- Interactive Holder / Cauchy-Schwarz Explorer -->
+            <div class="verify-box" style="margin-top: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <strong style="color: #f8fafc; font-size: 0.96rem;">Interactive H&ouml;lder &amp; Cauchy–Schwarz Verifier ($\sum |u_i v_i| \le \|\mathbf{u}\|_p \|\mathbf{v}\|_q$)</strong>
+                    <span id="holder-badge" class="badge badge-success">INEQUALITY SATISFIED</span>
+                </div>
+                <div class="control-grid" style="margin: 0.9rem 0 0.5rem 0;">
+                    <div class="input-group">
+                        <label for="holder-p">Exponent p: <span id="val-holder-p" style="color: #c084fc; font-family: var(--font-mono);">2.00</span> (Conjugate q = <span id="val-holder-q" style="color: #38bdf8; font-family: var(--font-mono);">2.00</span>)</label>
+                        <input type="range" id="holder-p" min="1.15" max="8.0" step="0.05" value="2.00">
+                    </div>
+                    <div class="input-group">
+                        <label for="holder-case">Vector Pair (u, v &isin; &Ropf;<sup>6</sup>)</label>
+                        <select id="holder-case">
+                            <option value="general">General Centered Vectors (Strict Inequality)</option>
+                            <option value="cs_eq">Proportional Vectors v = 2u (Cauchy–Schwarz Equality at p = 2)</option>
+                            <option value="holder_eq">Power-Matched v<sub>i</sub> = |u<sub>i</sub>|<sup>p&minus;1</sup> (Exact H&ouml;lder Equality at Current p)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="verify-grid">
+                    <div class="verify-metric">
+                        <div class="label">LHS: &Sigma;|u<sub>i</sub> v<sub>i</sub>|</div>
+                        <div class="val" id="holder-lhs" style="color: #38bdf8;">&mdash;</div>
+                    </div>
+                    <div class="verify-metric">
+                        <div class="label">RHS: &#8214;u&#8214;<sub>p</sub> &middot; &#8214;v&#8214;<sub>q</sub></div>
+                        <div class="val" id="holder-rhs" style="color: #c084fc;">&mdash;</div>
+                    </div>
+                    <div class="verify-metric">
+                        <div class="label">Tightness Ratio (LHS / RHS)</div>
+                        <div class="val" id="holder-ratio" style="color: #34d399;">&mdash;</div>
+                    </div>
+                    <div class="verify-metric">
+                        <div class="label">Gap (RHS &minus; LHS)</div>
+                        <div class="val" id="holder-gap" style="color: #fbbf24;">&mdash;</div>
+                    </div>
+                </div>
+                <div class="chart-wrapper" style="min-height: 290px; max-height: 320px; margin-top: 1.15rem;">
+                    <canvas id="chart-holder-curve"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== EXERCISE 2: PARABOLIC REGRESSION THEORY ==================== -->
+        <section class="card">
+            <span class="section-badge rose">Exercise 2 &bull; Quadratic OLS &amp; Analysis of R&sup2;</span>
+            <h2>4. Parabolic Regression: Normal Equations, $R^2$ vs. $r^2$, and Equality Conditions</h2>
+            <p style="margin-bottom: 1rem;">
+                Replacing the straight line with a quadratic polynomial $\hat{y}_i = a + b x_i + c x_i^2$ remains <strong>linear in the parameters $(a, b, c)$</strong>, so Ordinary Least Squares still admits a unique closed-form global minimum whenever $X$ takes at least $3$ distinct values.
+            </p>
+
+            <div class="derivation-box accent-rose">
+                <p><strong>Derivation of the $3 \times 3$ Parabolic Normal Equations:</strong> Minimizing $S(a, b, c) = \sum_{i=1}^n (y_i - a - b x_i - c x_i^2)^2$ by setting $\frac{\partial S}{\partial a} = \frac{\partial S}{\partial b} = \frac{\partial S}{\partial c} = 0$ gives:</p>
+                $$\begin{pmatrix} n & \sum x_i & \sum x_i^2 \\ \sum x_i & \sum x_i^2 & \sum x_i^3 \\ \sum x_i^2 & \sum x_i^3 & \sum x_i^4 \end{pmatrix} \begin{pmatrix} \hat{a} \\ \hat{b} \\ \hat{c} \end{pmatrix} = \begin{pmatrix} \sum y_i \\ \sum x_i y_i \\ \sum x_i^2 y_i \end{pmatrix}, \qquad \text{or } \mathbf{X}^\top \mathbf{X}\,\hat{\boldsymbol{\beta}} = \mathbf{X}^\top \mathbf{y}.$$
+                <p>Equivalently, the parabolic residuals $e_i = y_i - \hat{y}_i$ satisfy three orthogonality conditions: $\sum e_i = 0$, $\sum x_i e_i = 0$, and $\sum x_i^2 e_i = 0$. Therefore $\sum (\hat{y}_i - \bar{y}) e_i = 0$, and the Pythagorean decomposition <strong>still holds identically</strong>:</p>
+                $$\mathrm{TSS} = \sum_{i=1}^n (y_i - \bar{y})^2 = \underbrace{\sum_{i=1}^n (\hat{y}_i - \bar{y})^2}_{\mathrm{ESS}_{\mathrm{quad}}} + \underbrace{\sum_{i=1}^n (y_i - \hat{y}_i)^2}_{\mathrm{RSS}_{\mathrm{quad}}}, \qquad R_{\mathrm{quad}}^2 = 1 - \frac{\mathrm{RSS}_{\mathrm{quad}}}{\mathrm{TSS}} = \frac{\mathrm{ESS}_{\mathrm{quad}}}{\mathrm{TSS}} \in [0, 1].$$
+                <p><em>Centered-Coordinate Form (Numerical Stability):</em> Writing $u_i = x_i - \bar{x}$ and $\hat{y} = a_u + b_u u + c_u u^2$ yields $a_u = \bar{y} - \hat{c}\,s_X^2$, showing immediately that the fitted parabola <strong>does not pass through the centroid $(\bar{x}, \bar{y})$</strong> whenever $\hat{c} \neq 0$ (vertical Jensen gap $\hat{y}_{\mathrm{quad}}(\bar{x}) - \bar{y} = -\hat{c}\,s_X^2$).</p>
+            </div>
+
+            <!-- Critical Discussion: R^2 in Parabolic vs Linear Regression -->
+            <div class="theory-grid">
+                <div class="theory-card">
+                    <h4 style="color: #fb7185;">Key Differences From Linear Regression</h4>
+                    <ul>
+                        <li><strong>$R_{\mathrm{quad}}^2 \neq r(X, Y)^2$ in general:</strong> Because $\mathrm{span}\{\mathbf{1}, \mathbf{x}\} \subset \mathrm{span}\{\mathbf{1}, \mathbf{x}, \mathbf{x}^{\odot 2}\}$, projecting $\mathbf{y}$ onto the larger subspace guarantees $\mathrm{RSS}_{\mathrm{quad}} \le \mathrm{RSS}_{\mathrm{lin}}$, hence $R_{\mathrm{quad}}^2 \ge R_{\mathrm{lin}}^2 = r(X, Y)^2$. On a symmetric parabola $Y = X^2 - 4$, $r(X, Y)^2 = 0$ while $R_{\mathrm{quad}}^2 = 1$!</li>
+                        <li><strong>What $R_{\mathrm{quad}}^2$ <em>always</em> equals:</strong> Because the model includes an intercept ($\sum e_i = 0$ and $\sum \hat{y}_i e_i = 0$), whenever the fitted parabola is non-constant ($\mathrm{ESS}_{\mathrm{quad}} &gt; 0$), $R_{\mathrm{quad}}^2$ <strong>always equals the squared Pearson correlation between observed $Y$ and fitted $\hat{Y}_{\mathrm{quad}}$</strong>: $R_{\mathrm{quad}}^2 = \bigl[r(Y, \hat{Y}_{\mathrm{quad}})\bigr]^2$ (multiple correlation squared), <em>not</em> $r(X, Y)^2$.</li>
+                        <li><strong>Overfitting &amp; Adjusted $R^2$:</strong> Adding $x^2$ can never decrease $R^2$, even on pure noise. Hence model selection compares <strong>Adjusted $R^2$</strong>: $R_{\mathrm{adj}}^2 = 1 - (1 - R^2)\frac{n - 1}{n - p - 1}$ ($p = 1$ linear vs. $p = 2$ parabolic).</li>
+                    </ul>
+                </div>
+
+                <div class="theory-card">
+                    <h4 style="color: #34d399;">Exact Conditions for $R_{\mathrm{quad}}^2 = r(X, Y)^2$</h4>
+                    <p>
+                        By Gram–Schmidt orthogonalization, let $\mathbf{x}_2^\perp = \mathbf{x}^{\odot 2} - \hat{\alpha}\mathbf{1} - \hat{\beta}\mathbf{x}$ be the component of $\mathbf{x}^{\odot 2}$ orthogonal to $\mathcal{V}_1 = \mathrm{span}\{\mathbf{1}, \mathbf{x}\}$. Since $\mathrm{span}\{\mathbf{1}, \mathbf{x}, \mathbf{x}^{\odot 2}\} = \mathcal{V}_1 \oplus \mathrm{span}\{\mathbf{x}_2^\perp\}$, the OLS projection splits orthogonally as $\hat{\mathbf{y}}_{\mathrm{quad}} = \hat{\mathbf{y}}_{\mathrm{lin}} + \hat{c}\,\mathbf{x}_2^\perp$, whence $\|\hat{\mathbf{y}}_{\mathrm{quad}} - \bar{y}\mathbf{1}\|_2^2 = \|\hat{\mathbf{y}}_{\mathrm{lin}} - \bar{y}\mathbf{1}\|_2^2 + \hat{c}^2\|\mathbf{x}_2^\perp\|_2^2$:
+                    </p>
+                    <div class="formula-pill">
+                        $R_{\mathrm{quad}}^2 - r(X, Y)^2 = \dfrac{\mathrm{ESS}_{\mathrm{quad}} - \mathrm{ESS}_{\mathrm{lin}}}{\mathrm{TSS}} = \dfrac{\hat{c}^2\,\|\mathbf{x}_2^\perp\|_2^2}{\mathrm{TSS}} \ge 0$
+                    </div>
+                    <p>
+                        Assuming $\mathrm{TSS} &gt; 0$, $R_{\mathrm{quad}}^2 = r(X, Y)^2$ holds <strong>if and only if</strong> one of two conditions is satisfied:
+                    </p>
+                    <ul>
+                        <li><strong>Condition A ($\hat{c} = 0$, zero quadratic curvature):</strong> $\langle \mathbf{e}_{\mathrm{lin}}, \mathbf{x}^{\odot 2} \rangle = 0$—the linear OLS residuals are completely uncorrelated with $X^2$. This occurs whenever the data are purely linear ($y_i = \alpha + \beta x_i$), <em>or</em> even on nonlinear antisymmetric data (e.g., $y = x + \gamma x^3$ on a symmetric $X$-grid, where odd symmetry forces $\hat{c} = 0$ despite nonlinearity!).</li>
+                        <li><strong>Condition B ($\|\mathbf{x}_2^\perp\|_2 = 0$, degenerate $X$):</strong> $X$ takes at most $2$ distinct values (e.g., binary $X \in \{0, 1\}$, where $X^2 = X$), so $X^2$ is already linearly dependent on $\{1, X\}$.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="data-table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Linear Regression ($\hat{y} = a + bx$)</th>
+                            <th>Parabolic Regression ($\hat{y} = a + bx + cx^2$)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Relation to Pearson $r(X, Y)$</strong></td>
+                            <td class="mono">$R_{\mathrm{lin}}^2 = [r(X, Y)]^2$ always</td>
+                            <td class="mono">$R_{\mathrm{quad}}^2 \ge [r(X, Y)]^2$; equals $r(X, Y)^2 \iff \hat{c} = 0$ or $|\text{supp}(X)| \le 2$</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Relation to Fitted Values $\hat{Y}$</strong></td>
+                            <td class="mono">$R_{\mathrm{lin}}^2 = [r(Y, \hat{Y}_{\mathrm{lin}})]^2$</td>
+                            <td class="mono">$R_{\mathrm{quad}}^2 = [r(Y, \hat{Y}_{\mathrm{quad}})]^2$ always (multiple $R^2$)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Centroid $(\bar{x}, \bar{y})$</strong></td>
+                            <td>Always passes through $(\bar{x}, \bar{y})$</td>
+                            <td>Passes through $(\bar{x}, \bar{y} - \hat{c}\,s_X^2)$ — misses centroid iff $\hat{c} \neq 0$</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Symmetry &amp; Dual Line</strong></td>
+                            <td>Two lines $Y|X, X|Y$; $r = \pm\sqrt{b_{Y|X}b_{X|Y}}$</td>
+                            <td>Parabola is non-monotonic/non-invertible globally; no single slope ratio</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ==================== EXERCISE 2: INTERACTIVE PARABOLIC REGRESSION LAB ==================== -->
+        <section class="card">
+            <span class="section-badge amber">Exercise 2 &bull; Interactive Laboratory</span>
+            <h2>5. Parabolic vs. Linear Regression &amp; $R^2$ vs. $r^2$ Verifier</h2>
+            <p style="margin-bottom: 1rem;">
+                Test any dataset (presets, custom paste, CSV upload, or <strong>click directly on the scatter plot</strong>) to compare Linear OLS against Parabolic OLS, verify $R_{\mathrm{quad}}^2 = [r(Y, \hat{Y}_{\mathrm{quad}})]^2 \ge r(X, Y)^2$, and inspect exact coincidence cases where $\hat{c} = 0$.
+            </p>
+
+            <div class="control-grid">
+                <div class="input-group">
+                    <label for="quad-preset">Dataset Preset</label>
+                    <select id="quad-preset">
+                        <option value="parabola_noisy">1. Symmetric Parabola: Y = X&sup2; &minus; 4 + &epsilon; (r&sup2; &approx; 0, R&sup2;(quad) &approx; 1)</option>
+                        <option value="anscombe2">2. Anscombe's Quartet II (r&sup2; = 0.666 vs. R&sup2;(quad) = 1.000)</option>
+                        <option value="cyber_queue">3. Cyber Queueing Latency vs. Server Load (Convex Saturation)</option>
+                        <option value="pure_linear">4. Pure Linear Data: Y = 2 + 1.5X (Coincidence: c&#770; = 0 &rArr; R&sup2;(quad) = r&sup2;)</option>
+                        <option value="cubic_odd">5. Antisymmetric Cubic: Y = X + 0.25X&sup3; (Nonlinear, yet c&#770; = 0 &rArr; R&sup2;(quad) = r&sup2;!)</option>
+                        <option value="noisy_linear">6. Noisy Linear Data (Overfitting Demo: R&sup2; rises, R&sup2;(adj) drops)</option>
+                        <option value="custom">7. Custom Dataset (Edit Below / Click Plot)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="quad-csv">Upload 2-Column CSV / TXT</label>
+                    <input type="file" id="quad-csv" accept=".csv,.txt" style="padding: 0.55rem 0.75rem; font-size: 0.85rem; color: #cbd5e1; background: rgba(13,17,26,0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md);">
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-top: 1rem;">
+                <label for="quad-raw-input">Bivariate Data Pairs (one "x, y" pair per line — comma, space, tab, or semicolon separated)</label>
+                <textarea id="quad-raw-input" rows="4" spellcheck="false" style="min-height: 100px;"></textarea>
+                <p class="helper-note">Tip: Edit any numbers and click <strong>Fit Linear &amp; Parabolic OLS</strong>, or click anywhere inside the scatter plot to add points (at least 3 distinct x-values required for a unique parabola).</p>
+            </div>
+
+            <div class="btn-row" style="margin-top: 0.85rem;">
+                <button id="btn-fit-quad" type="button">Fit Linear &amp; Parabolic OLS</button>
+                <button id="btn-quad-undo" type="button" class="secondary">Undo Last Point</button>
+                <button id="btn-quad-clear" type="button" class="secondary">Clear Dataset</button>
+            </div>
+
+            <!-- Equations Comparison -->
+            <div class="equation-strip">
+                <div class="eq-card amber">
+                    <div class="eq-title" style="color: #fbbf24;">Linear OLS Model ($\hat{y}_{\mathrm{lin}} = a_1 + b_1 x$)</div>
+                    <div class="eq-formula" id="eq-lin-fit">&mdash;</div>
+                    <div class="eq-sub" id="sub-lin-fit">&mdash;</div>
+                </div>
+                <div class="eq-card cyan">
+                    <div class="eq-title" style="color: #38bdf8;">Parabolic OLS Model ($\hat{y}_{\mathrm{quad}} = a + b x + c x^2$)</div>
+                    <div class="eq-formula" id="eq-quad-fit">&mdash;</div>
+                    <div class="eq-sub" id="sub-quad-fit">&mdash;</div>
+                </div>
+            </div>
+
+            <!-- R^2 vs r^2 Diagnostic Panel -->
+            <div id="quad-verify-box" class="verify-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <strong style="color: #f8fafc; font-size: 0.96rem;">Coefficient of Determination Audit: $R_{\mathrm{quad}}^2 = [r(Y, \hat{Y}_{\mathrm{quad}})]^2 \ge [r(X, Y)]^2$</strong>
+                    <span id="quad-coincide-badge" class="badge badge-primary">&mdash;</span>
+                </div>
+                <div class="verify-grid">
+                    <div class="verify-metric">
+                        <div class="label">Linear R&sup2; = r(X, Y)&sup2;</div>
+                        <div class="val" id="qver-r2-lin" style="color: #fbbf24;">&mdash;</div>
+                    </div>
+                    <div class="verify-metric">
+                        <div class="label">Parabolic R&sup2;<sub>quad</sub></div>
+                        <div class="val" id="qver-r2-quad" style="color: #38bdf8;">&mdash;</div>
+                    </div>
+                    <div class="verify-metric">
+                        <div class="label">[r(Y, &ycirc;<sub>quad</sub>)]&sup2; (Check)</div>
+                        <div class="val" id="qver-ryyhat" style="color: #34d399;">&mdash;</div>
+                    </div>
+                    <div class="verify-metric">
+                        <div class="label">Gain &Delta;R&sup2; = R&sup2;<sub>quad</sub> &minus; r&sup2;</div>
+                        <div class="val" id="qver-delta" style="color: #c084fc;">&mdash;</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary KPIs -->
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Pearson r(X, Y)</div>
+                    <div class="stat-value" id="qkpi-r" style="font-size: 1.2rem;">&mdash;</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Quadratic Term c&#770;</div>
+                    <div class="stat-value" id="qkpi-c" style="font-size: 1.2rem; color: #38bdf8;">&mdash;</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Adjusted R&sup2; (Lin vs. Quad)</div>
+                    <div class="stat-value" id="qkpi-adj" style="font-size: 1.1rem; color: #34d399;">&mdash;</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Centroid Gap |&ycirc;(x&#772;) &minus; y&#772;| = |c&#770;|s<sub>X</sub>&sup2;</div>
+                    <div class="stat-value" id="qkpi-gap" style="font-size: 1.15rem; color: #fbbf24;">&mdash;</div>
+                </div>
+            </div>
+
+            <div class="charts-two-col">
+                <div class="chart-wrapper">
+                    <canvas id="chart-quad-fit"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="chart-quad-residuals"></canvas>
+                </div>
+            </div>
+
+            <div id="quad-insight" class="insight-banner"></div>
+        </section>
+
+        <footer>
+            <p>Statistics Laboratory &bull; Homework 9: Poisson Processes, Cauchy–Schwarz / H&ouml;lder &amp; Parabolic Regression</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
